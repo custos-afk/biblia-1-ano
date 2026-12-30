@@ -111,7 +111,14 @@ main{max-width:760px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inse
 /* day */
 .dayhead{display:flex;align-items:center;gap:10px}
 .refs{display:grid;gap:8px;margin-top:12px}
-.ref{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--blueT);color:var(--ink);text-decoration:none;min-height:56px}
+.refrow{display:flex;align-items:stretch;gap:8px}
+.ref{flex:1;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--blueT);color:var(--ink);text-decoration:none;min-height:56px}
+.refrow.read .ref{background:var(--greenT)}
+.tick{flex:none;width:56px;border-radius:14px;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;color:transparent}
+.tick[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.tick svg{width:26px;height:26px}
+.item.part .num{background:var(--greenT);color:var(--green)}
+.cell.part{background:var(--greenT);color:var(--green)}
 .ref b{font-family:var(--head);font-size:18px}
 .ref span{margin-left:auto;color:var(--blue);font-weight:700;font-size:14px;white-space:nowrap}
 .seg{border-left:3px solid var(--beige);padding:2px 0 2px 12px;margin:12px 0}
@@ -219,6 +226,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
       <div class="grid" id="cal-grid"></div>
       <div class="legend">
         <span><i style="background:var(--green)"></i>Concluído</span>
+        <span><i style="background:var(--greenT);border:1px solid var(--green)"></i>Em andamento</span>
         <span><i style="background:var(--blueT);outline:2px solid var(--blue)"></i>Hoje</span>
         <span><i style="background:var(--gray)"></i>Pendente</span>
         <span><i style="background:var(--gray);box-shadow:inset 0 -5px 0 var(--late)"></i>Atrasado</span>
@@ -297,7 +305,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
     <div class="card">
       <div class="chip" id="dia-era"></div>
       <div class="refs" id="dia-refs"></div>
-      <p class="muted small" style="margin:10px 0 0">Toque num capítulo para lê-lo no JW.ORG.</p>
+      <p class="muted small" style="margin:10px 0 0" id="dia-dica">Toque no capítulo para lê-lo no JW.ORG e no quadrado ao lado para marcá-lo como lido.</p>
     </div>
     <div class="card">
       <h3>O que acontece nesta leitura</h3>
@@ -363,15 +371,22 @@ function defaultStart() {
 }
 
 /* ---------- estado ---------- */
-let S = { v: 1, name: '', start: defaultStart(), setup: false, done: {}, updated: 0 };
+let S = { v: 1, name: '', start: defaultStart(), setup: false, done: {}, ch: {}, updated: 0 };
 function normalize(o) {
-  const r = { v: 1, name: '', start: defaultStart(), setup: false, done: {}, updated: 0 };
+  const r = { v: 1, name: '', start: defaultStart(), setup: false, done: {}, ch: {}, updated: 0 };
   if (o && typeof o === 'object') {
     if (typeof o.name === 'string') r.name = o.name.slice(0, 40);
     if (typeof o.start === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.start)) r.start = o.start;
     r.setup = !!o.setup;
     if (o.done && typeof o.done === 'object') for (const [k, v] of Object.entries(o.done)) {
       const n = +k; if (n >= 1 && n <= NDAYS && typeof v === 'string') r.done[n] = v;
+    }
+    // capítulos marcados um a um: ch[dia][posição do capítulo no dia] = data em que foi lido
+    if (o.ch && typeof o.ch === 'object') for (const [k, v] of Object.entries(o.ch)) {
+      const n = +k; if (!(n >= 1 && n <= NDAYS) || !v || typeof v !== 'object' || r.done[n]) continue;
+      const m = {};
+      for (const [i, t] of Object.entries(v)) { const j = +i; if (j >= 0 && j < PLAN.days[n - 1].c.length && typeof t === 'string') m[j] = t; }
+      if (Object.keys(m).length) r.ch[n] = m;
     }
     r.updated = +o.updated || 0;
   }
@@ -422,16 +437,21 @@ const dateOf = n => addDays(startDate(), n - 1);
 const todayN = () => diffDays(today(), startDate()) + 1; // pode ser <1 ou >365
 const isDone = n => !!S.done[n];
 const chaptersOf = n => PLAN.days[n - 1].c.length;
+const chRead = (n, i) => isDone(n) || !!(S.ch[n] && S.ch[n][i]);
+const readCount = n => isDone(n) ? chaptersOf(n) : (S.ch[n] ? Object.keys(S.ch[n]).length : 0);
+const isPartial = n => !isDone(n) && readCount(n) > 0;
 function stats() {
   const tn = todayN();
   let caps = 0, dias = 0, ant = 0;
   for (const k in S.done) { const n = +k; dias++; caps += chaptersOf(n); if (n > tn) ant++; }
+  for (const k in S.ch) caps += readCount(+k);
   const late = [];
   for (let n = 1; n <= Math.min(NDAYS, tn - 1); n++) if (!isDone(n)) late.push(n);
   return { tn, caps, dias, ant, late, pct: caps / TOTAL };
 }
 function streak() {
   const set = new Set(Object.values(S.done).map(t => iso(new Date(t))));
+  for (const k in S.ch) for (const t of Object.values(S.ch[k])) set.add(iso(new Date(t)));
   let d = today(), n = 0;
   if (!set.has(iso(d))) d = addDays(d, -1);
   while (set.has(iso(d))) { n++; d = addDays(d, -1); }
@@ -502,7 +522,7 @@ function renderHome() {
     $('hoje-refs').textContent = refsLabel(st.tn);
     $('hoje-era').textContent = erasOf(st.tn).map(e => ERA[e].t).join(' · ');
     target = st.tn;
-    btn.textContent = isDone(st.tn) ? 'Leitura de hoje concluída ✓' : 'Começar leitura';
+    btn.textContent = isDone(st.tn) ? 'Leitura de hoje concluída ✓' : isPartial(st.tn) ? `Continuar leitura (${readCount(st.tn)} de ${chaptersOf(st.tn)} lidos)` : 'Começar leitura';
   }
   btn.classList.toggle('ok', isDone(target) && st.tn >= 1 && st.tn <= NDAYS);
   btn.onclick = () => openDay(target);
@@ -540,8 +560,9 @@ function renderPlan() {
     if (q && !label.toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(q)) continue;
     const d = dateOf(n), mk = `${MESES[d.getMonth()]} de ${d.getFullYear()}`;
     if (mk !== curMonth) { if (open) html += '</div>'; html += `<div class="month">${mk[0].toUpperCase() + mk.slice(1)}</div><div class="list">`; curMonth = mk; open = true; }
-    const cls = ok ? 'ok' : n === st.tn ? 'now' : late ? 'late' : '';
-    const status = ok ? 'Concluída' : n === st.tn ? 'Hoje' : late ? 'Atrasada' : n > st.tn ? 'Pendente' : 'Pendente';
+    const part = isPartial(n), rc = readCount(n), tot = chaptersOf(n);
+    const cls = ok ? 'ok' : n === st.tn ? 'now' : part ? 'part' : late ? 'late' : '';
+    const status = (ok ? 'Concluída' : n === st.tn ? 'Hoje' : late ? 'Atrasada' : 'Pendente') + (part ? ` · ${rc} de ${tot} capítulos lidos` : '');
     html += `<button type="button" class="item ${cls}" data-day="${n}" id="pl-${n}"><span class="num">${n}</span><span class="sp"><span class="t">${esc(label)}</span><br><span class="s">${d.getDate()}/${pad(d.getMonth() + 1)} · ${esc(ERA[erasOf(n)[0]].t)} · ${status}</span></span></button>`;
     count++;
   }
@@ -574,8 +595,8 @@ function renderCal() {
   for (let d = 1; d <= days; d++) {
     const dt = new Date(calY, calM, d), n = diffDays(dt, s) + 1;
     if (n < 1 || n > NDAYS) { html += `<div class="cell out">${d}</div>`; continue; }
-    const cls = [isDone(n) ? 'ok' : '', lateSet.has(n) ? 'late' : '', n === st.tn ? 'today' : ''].join(' ');
-    const lab = `${d} de ${MESES[calM]}, dia ${n}: ${refsLabel(n)}, ${isDone(n) ? 'concluída' : lateSet.has(n) ? 'atrasada' : 'pendente'}`;
+    const cls = [isDone(n) ? 'ok' : isPartial(n) ? 'part' : '', lateSet.has(n) ? 'late' : '', n === st.tn ? 'today' : ''].join(' ');
+    const lab = `${d} de ${MESES[calM]}, dia ${n}: ${refsLabel(n)}, ${isDone(n) ? 'concluída' : isPartial(n) ? `${readCount(n)} de ${chaptersOf(n)} capítulos lidos` : lateSet.has(n) ? 'atrasada' : 'pendente'}`;
     html += `<button type="button" class="cell ${cls}" data-day="${n}" aria-label="${esc(lab)}">${d}</button>`;
   }
   $('cal-grid').innerHTML = html;
@@ -593,10 +614,11 @@ $('cal-next').addEventListener('click', () => { calM++; if (calM > 11) { calM = 
 /* ---------- Linha do tempo ---------- */
 function eraInfo() {
   const info = {};
-  PLAN.days.forEach(day => day.c.forEach(([b, c, s]) => {
+  PLAN.days.forEach(day => day.c.forEach(([b, c, s], i) => {
     const e = PLAN.segs[s].e;
     const o = info[e] || (info[e] = { first: day.d, last: day.d, books: [], caps: 0, read: 0 });
-    o.last = day.d; o.caps++; if (isDone(day.d)) o.read++;
+    o.last = day.d; o.caps++;
+    if (chRead(day.d, i)) o.read++;
     if (!o.books.includes(b)) o.books.push(b);
   }));
   return info;
@@ -633,7 +655,7 @@ function renderProg() {
     return `<div class="erabar"><div class="row"><span>${esc(e.t)}</span><span class="sp"></span><span class="muted">${o.read}/${o.caps}</span></div><div class="bar"><i style="width:${p}%"></i></div></div>`;
   }).join('');
   const per = {};
-  for (const k in S.done) PLAN.days[k - 1].c.forEach(([b]) => per[b] = (per[b] || 0) + 1);
+  PLAN.days.forEach(day => day.c.forEach(([b], i) => { if (chRead(day.d, i)) per[b] = (per[b] || 0) + 1; }));
   $('pg-livros').innerHTML = PLAN.books.map(b => `<div><span>${esc(b.n)}</span><span class="${(per[b.k] || 0) === b.ch ? '' : 'muted'}">${per[b.k] || 0}/${b.ch}</span></div>`).join('');
   if (document.activeElement !== $('cfg-nome')) $('cfg-nome').value = S.name;
   if (document.activeElement !== $('cfg-inicio')) $('cfg-inicio').value = S.start;
@@ -661,8 +683,11 @@ function renderDay(n) {
   $('dia-titulo').textContent = refsLabel(n);
   $('dia-chip').innerHTML = ok ? '<span class="chip g">Concluída</span>' : n === st.tn ? '<span class="chip">Hoje</span>' : late ? '<span class="chip l">Atrasada</span>' : n > st.tn ? '<span class="chip n">Adiantar</span>' : '';
   $('dia-era').textContent = erasOf(n).map(e => ERA[e].t).join(' → ');
-  $('dia-refs').innerHTML = PLAN.days[n - 1].c.map(([b, c]) =>
-    `<a class="ref" href="${jwLink(b, c)}" target="_blank" rel="noopener"><b>${esc(BOOK[b].n)} ${c}</b><span>Ler no JW.ORG ↗</span></a>`).join('');
+  $('dia-refs').innerHTML = PLAN.days[n - 1].c.map(([b, c], i) => {
+    const r = chRead(n, i);
+    return `<div class="refrow${r ? ' read' : ''}"><button type="button" class="tick" data-ch="${i}" aria-pressed="${r}" aria-label="${r ? 'Desmarcar' : 'Marcar'} ${esc(BOOK[b].n)} ${c} como lido"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+      <a class="ref" href="${jwLink(b, c)}" target="_blank" rel="noopener"><b>${esc(BOOK[b].n)} ${c}</b><span>Ler no JW.ORG ↗</span></a></div>`;
+  }).join('');
   const segIds = [...new Set(PLAN.days[n - 1].c.map(x => x[2]))];
   $('dia-segs').innerHTML = segIds.map(i => {
     const s = PLAN.segs[i];
@@ -673,17 +698,31 @@ function renderDay(n) {
       ${s.n ? `<div class="note"><b>Posição aproximada:</b> ${esc(s.n)}</div>` : ''}</div>`;
   }).join('');
   const btn = $('dia-marcar');
-  btn.textContent = ok ? 'Desmarcar leitura' : 'Marcar leitura como concluída';
+  btn.textContent = ok ? 'Desmarcar leitura' : isPartial(n) ? 'Marcar o dia inteiro como concluído' : 'Marcar leitura como concluída';
   btn.className = ok ? 'btn line wide' : 'btn done wide';
   const dd = ok ? new Date(S.done[n]) : null;
-  $('dia-feito').textContent = ok ? `Concluída em ${dd.getDate()}/${pad(dd.getMonth() + 1)}/${dd.getFullYear()}${iso(dd) > iso(d) ? ' (recuperada)' : iso(dd) < iso(d) ? ' (adiantada)' : ''}.` : (n > st.tn ? 'Você pode ler antes do dia programado.' : '');
+  $('dia-feito').textContent = ok ? `Concluída em ${dd.getDate()}/${pad(dd.getMonth() + 1)}/${dd.getFullYear()}${iso(dd) > iso(d) ? ' (recuperada)' : iso(dd) < iso(d) ? ' (adiantada)' : ''}.` : isPartial(n) ? `${readCount(n)} de ${chaptersOf(n)} capítulos lidos. O dia fica concluído quando todos estiverem marcados.` : (n > st.tn ? 'Você pode ler antes do dia programado.' : '');
   $('dia-ant').disabled = n <= 1; $('dia-prox').disabled = n >= NDAYS;
 }
 $('dia-marcar').addEventListener('click', () => {
   const n = dayN;
-  if (isDone(n)) { delete S.done[n]; save(); renderDay(n); return; }
-  S.done[n] = new Date().toISOString(); save(); renderDay(n);
+  if (isDone(n)) { delete S.done[n]; delete S.ch[n]; save(); renderDay(n); return; }
+  S.done[n] = new Date().toISOString(); delete S.ch[n]; save(); renderDay(n);
   celebrate(n);
+});
+$('dia-refs').addEventListener('click', e => {
+  const b = e.target.closest('[data-ch]'); if (!b) return;
+  const n = dayN, i = +b.dataset.ch, tot = chaptersOf(n), now = new Date().toISOString();
+  if (chRead(n, i)) {
+    if (isDone(n)) { // desfaz um capítulo de um dia já concluído: os outros continuam lidos
+      const m = {}; for (let j = 0; j < tot; j++) if (j !== i) m[j] = S.done[n];
+      delete S.done[n]; if (Object.keys(m).length) S.ch[n] = m;
+    } else { delete S.ch[n][i]; if (!Object.keys(S.ch[n]).length) delete S.ch[n]; }
+    save(); renderDay(n); return;
+  }
+  (S.ch[n] = S.ch[n] || {})[i] = now;
+  if (Object.keys(S.ch[n]).length >= tot) { delete S.ch[n]; S.done[n] = now; save(); renderDay(n); celebrate(n); return; }
+  save(); renderDay(n);
 });
 $('dia-ant').addEventListener('click', () => openDay(dayN - 1));
 $('dia-prox').addEventListener('click', () => openDay(dayN + 1));
@@ -718,7 +757,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('scrim')
 
 function sheetAct(act) {
   if (act === 'reiniciar-ok') {
-    S.done = {}; save(); closeSheet(); go('inicio');
+    S.done = {}; S.ch = {}; save(); closeSheet(); go('inicio');
   } else if (act === 'restaurar-ok') {
     try {
       const o = JSON.parse($('rs-txt').value);
@@ -775,7 +814,7 @@ function welcome() {
 
 /* ---------- início ---------- */
 route();
-if (!S.setup && !Object.keys(S.done).length) welcome();
+if (!S.setup && !Object.keys(S.done).length && !Object.keys(S.ch).length) welcome();
 setTimeout(initRemote, 0);
 // atualiza "hoje" se o app ficar aberto de um dia para o outro
 let lastDay = iso(today());
