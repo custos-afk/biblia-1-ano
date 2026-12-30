@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Minha Bíblia em 1 Ano</title>
+<meta name="claude:search" content="Aplicativo de plano de leitura da Bíblia em 365 dias, na ordem cronológica dos acontecimentos, da criação ao Apocalipse. A pessoa vê a leitura do dia, marca como concluída, acompanha o progresso, o calendário mensal e uma linha do tempo bíblica. Visual em azul, bege e branco, com navegação inferior como um app de celular. Também chamado de plano de leitura bíblica anual ou Bíblia cronológica.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#24578a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Bíblia 1 Ano">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600;7..72,700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4eee3,#0e1822);--card:light-dark(#ffffff,#16222f);--ink:light-dark(#1b2836,#e7edf4);--soft:light-dark(#5d6b7a,#9fb0c2);
+--blue:light-dark(#24578a,#7fb0e2);--blue2:light-dark(#1b4470,#2a4e78);--blueT:light-dark(#e3edf7,#1d3247);
+--beige:light-dark(#e8dcc6,#2b3440);--line:light-dark(#e6dccb,#26384a);
+--green:light-dark(#3c8a5a,#5fbf86);--greenT:light-dark(#dcefe2,#173827);--late:light-dark(#b8692e,#e09a5f);--lateT:light-dark(#f7e6d6,#3a2a1c);
+--gray:light-dark(#ece6db,#223040);--head:"Literata",Georgia,serif;--r:18px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:var(--head);line-height:1.12;margin:0;font-weight:700}
+h2{font-size:26px}h3{font-size:19px}
+a{color:var(--blue)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+main{max-width:760px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom))}
+.view{display:none;padding-top:calc(14px + env(safe-area-inset-top))}
+.view.on{display:block}
+.card{background:var(--card);border-radius:var(--r);padding:18px;margin:14px 0;box-shadow:0 1px 0 var(--line)}
+.muted{color:var(--soft)}.small{font-size:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:14px;border:0;background:var(--blue);color:#fff;font-weight:700;font-size:16px;text-decoration:none}
+:root .btn{color:light-dark(#fff,#0e1822)}
+.btn.ghost{background:var(--blueT);color:var(--blue)}
+.btn.line{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn.done{background:var(--green)}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.5}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;background:var(--blueT);color:var(--blue);font-size:13px;font-weight:700}
+.chip.g{background:var(--greenT);color:var(--green)}.chip.l{background:var(--lateT);color:var(--late)}.chip.n{background:var(--gray);color:var(--soft)}
+/* hero */
+.hero{background:var(--blue2);color:#fff;border-radius:24px;padding:22px 20px 20px;margin-top:6px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.07)}
+.hero .date{opacity:.85;font-size:15px}
+.hero h1{font-size:34px;margin:4px 0 14px}
+.hero .today{background:rgba(255,255,255,.12);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+.hero .today b{font-family:var(--head);font-size:21px;display:block;line-height:1.25;margin:2px 0}
+.hero .btn{background:#f2e7d3;color:#1b4470}
+.hero .btn.ok{background:#bfe5cc;color:#174a2c}
+.ringwrap{display:flex;gap:16px;align-items:center}
+.ring{flex:none}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:var(--card);border-radius:16px;padding:14px}
+.stat b{display:block;font-family:var(--head);font-size:30px;line-height:1.1;color:var(--blue)}
+.stat span{font-size:14px;color:var(--soft)}
+.bar{height:12px;border-radius:99px;background:var(--gray);overflow:hidden;position:relative}
+.bar i{display:block;height:100%;background:var(--green);border-radius:99px}
+.bar em{position:absolute;top:0;bottom:0;width:3px;background:var(--blue);border-radius:2px}
+/* plan list */
+.filters{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
+.filters button{flex:none;min-height:40px;padding:0 16px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:14px}
+.filters button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#0e1822)}
+.search{width:100%;min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
+.month{font-family:var(--head);font-size:20px;margin:22px 4px 8px}
+.list{background:var(--card);border-radius:var(--r);overflow:hidden}
+.item{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:12px 14px;min-height:64px}
+.item:first-child{border-top:0}
+.num{flex:none;width:44px;height:44px;border-radius:12px;background:var(--gray);display:grid;place-items:center;font-weight:700;font-size:15px;color:var(--soft)}
+.item.ok .num{background:var(--green);color:#fff}
+.item.late .num{background:var(--lateT);color:var(--late)}
+.item.now .num{background:var(--blue);color:#fff}
+.item .t{font-weight:700;line-height:1.3}
+.item .s{font-size:13px;color:var(--soft)}
+/* calendar */
+.calhead{display:flex;align-items:center;gap:8px}
+.iconbtn{width:44px;height:44px;border-radius:12px;border:0;background:var(--blueT);color:var(--blue);display:grid;place-items:center}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:12px}
+.wd{text-align:center;font-size:12px;font-weight:700;color:var(--soft);padding:4px 0}
+.cell{aspect-ratio:1;border-radius:12px;border:0;background:var(--gray);color:var(--soft);font-weight:700;font-size:15px;display:grid;place-items:center;position:relative;padding:0}
+.cell.ok{background:var(--green);color:#fff}
+.cell.late::after{content:"";position:absolute;bottom:6px;width:6px;height:6px;border-radius:50%;background:var(--late)}
+.cell.today{outline:3px solid var(--blue);outline-offset:1px;background:var(--blueT);color:var(--blue)}
+.cell.today.ok{background:var(--green);color:#fff}
+.cell.out{background:transparent;color:var(--line);cursor:default}
+.cell.empty{background:transparent}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--soft);margin-top:14px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+/* timeline */
+.era{position:relative;padding-left:26px;margin:0 0 6px}
+.era::before{content:"";position:absolute;left:8px;top:0;bottom:0;width:3px;background:var(--beige);border-radius:2px}
+.era .dot{position:absolute;left:0;top:20px;width:19px;height:19px;border-radius:50%;background:var(--blue);border:4px solid var(--bg)}
+.era .card{margin:10px 0}
+.era .per{color:var(--blue);font-weight:700;font-size:14px}
+.ev{border-top:1px solid var(--line);padding:12px 0 2px;display:flex;gap:12px;align-items:flex-start}
+.ev .when{flex:none;width:92px;font-size:13px;color:var(--soft);font-weight:700}
+.ev .what{flex:1}
+.ev button{margin-top:6px}
+.kv{font-size:14px;margin:4px 0}.kv b{color:var(--soft);font-weight:700}
+.link{background:none;border:0;padding:0;color:var(--blue);font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:32px}
+/* day */
+.dayhead{display:flex;align-items:center;gap:10px}
+.refs{display:grid;gap:8px;margin-top:12px}
+.ref{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--blueT);color:var(--ink);text-decoration:none;min-height:56px}
+.ref b{font-family:var(--head);font-size:18px}
+.ref span{margin-left:auto;color:var(--blue);font-weight:700;font-size:14px;white-space:nowrap}
+.seg{border-left:3px solid var(--beige);padding:2px 0 2px 12px;margin:12px 0}
+.seg .h{font-weight:700;font-size:14px;color:var(--blue)}
+.note{background:var(--lateT);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:8px}
+.note b{color:var(--late)}
+.nav2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* bottom nav */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--soft);font-size:11.5px;font-weight:700;padding:6px 0;border-radius:12px;min-height:52px;justify-content:center;text-align:center;line-height:1.15}
+nav.tabs a svg{width:24px;height:24px}
+nav.tabs a[aria-current=page]{color:var(--blue);background:var(--blueT)}
+/* sheet & toast */
+.scrim{position:fixed;inset:0;background:rgba(10,20,30,.45);display:none;align-items:flex-end;justify-content:center;z-index:10;padding:0}
+.scrim.on{display:flex}
+.sheet{background:var(--card);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+@media(min-width:700px){.scrim{align-items:center}.sheet{border-radius:24px}}
+.sheet h3{margin-bottom:8px}
+label{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
+input[type=text],input[type=date],textarea{width:100%;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:10px 12px;font-size:16px}
+textarea{min-height:110px;font-size:13px;font-family:ui-monospace,Menlo,monospace}
+.celebrate{text-align:center}
+.celebrate .big{font-family:var(--head);font-size:28px;margin:6px 0}
+.check{width:72px;height:72px;border-radius:50%;background:var(--green);display:grid;place-items:center;margin:0 auto 8px}
+.erabar{margin:12px 0}
+.erabar .row{font-size:14px;margin-bottom:4px}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.books{columns:2;column-gap:18px;font-size:14px}
+.books div{break-inside:avoid;display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed var(--line)}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .5s}.sheet{animation:up .25s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.4}}}
+</style>
+</head>
+<body>
+<main>
+  <!-- INÍCIO -->
+  <section class="view" id="v-inicio" aria-labelledby="h-inicio">
+    <div class="hero">
+      <div class="date" id="hoje-data"></div>
+      <h1 id="h-inicio">Olá!</h1>
+      <div class="today">
+        <div class="small" id="hoje-rotulo">Leitura de hoje</div>
+        <b id="hoje-refs"></b>
+        <div class="small" id="hoje-era"></div>
+      </div>
+      <button class="btn wide" id="btn-comecar" type="button">Começar leitura</button>
+    </div>
+    <div class="card">
+      <div class="ringwrap">
+        <svg class="ring" id="ring" width="104" height="104" viewBox="0 0 104 104" aria-hidden="true">
+          <circle cx="52" cy="52" r="44" fill="none" stroke="var(--gray)" stroke-width="11"/>
+          <circle id="ring-arc" cx="52" cy="52" r="44" fill="none" stroke="var(--green)" stroke-width="11" stroke-linecap="round" transform="rotate(-90 52 52)" stroke-dasharray="276.46" stroke-dashoffset="276.46"/>
+          <text id="ring-txt" x="52" y="59" text-anchor="middle" font-family="Literata,Georgia,serif" font-weight="700" font-size="22" fill="var(--ink)">0%</text>
+        </svg>
+        <div>
+          <h3>Bíblia lida</h3>
+          <div class="muted small" id="ring-sub"></div>
+        </div>
+      </div>
+      <div style="margin-top:16px">
+        <div class="row small"><span>Progresso anual</span><span class="sp"></span><span class="muted" id="ano-txt"></span></div>
+        <div class="bar" style="margin-top:6px"><i id="ano-bar" style="width:0"></i><em id="ano-mark" style="left:0"></em></div>
+        <div class="muted small" style="margin-top:6px" id="ano-legenda">Verde: o que você já leu. Traço azul: onde o plano está hoje.</div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="st-dias">0</b><span>dias concluídos</span></div>
+      <div class="stat"><b id="st-caps">0</b><span>capítulos lidos</span></div>
+      <div class="stat"><b id="st-seq">0</b><span>dias seguidos de leitura</span></div>
+      <div class="stat"><b id="st-atr">0</b><span>leituras atrasadas</span></div>
+    </div>
+    <div class="card" id="card-atrasadas" hidden>
+      <h3>Você tem leituras para recuperar</h3>
+      <p class="muted small" style="margin:6px 0 12px">Leia no seu ritmo. O histórico fica guardado com a data em que cada leitura foi feita.</p>
+      <button class="btn ghost wide" type="button" data-act="atrasadas">Ver leituras atrasadas</button>
+    </div>
+    <div class="card">
+      <h3>Época atual da leitura</h3>
+      <p class="muted small" id="era-desc" style="margin:6px 0 0"></p>
+    </div>
+  </section>
+
+  <!-- PLANO -->
+  <section class="view" id="v-plano" aria-labelledby="h-plano">
+    <div class="row"><h2 id="h-plano">Plano de leitura</h2><span class="sp"></span><button class="btn ghost" type="button" data-act="irhoje" style="min-height:40px;padding:0 14px">Hoje</button></div>
+    <p class="muted small" style="margin:6px 0 10px">365 leituras em ordem cronológica dos acontecimentos.</p>
+    <input class="search" id="busca" type="text" placeholder="Buscar livro, ex.: Salmos" aria-label="Buscar livro" autocomplete="off">
+    <div class="filters" role="group" aria-label="Filtrar">
+      <button type="button" data-f="todos" aria-pressed="true">Todos</button>
+      <button type="button" data-f="pend" aria-pressed="false">Pendentes</button>
+      <button type="button" data-f="ok" aria-pressed="false">Concluídos</button>
+      <button type="button" data-f="late" aria-pressed="false">Atrasados</button>
+    </div>
+    <div id="plano-lista"></div>
+  </section>
+
+  <!-- CALENDÁRIO -->
+  <section class="view" id="v-calendario" aria-labelledby="h-cal">
+    <h2 id="h-cal">Calendário</h2>
+    <div class="card">
+      <div class="calhead">
+        <button class="iconbtn" type="button" id="cal-prev" aria-label="Mês anterior"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <h3 class="sp" id="cal-mes" style="text-align:center"></h3>
+        <button class="iconbtn" type="button" id="cal-next" aria-label="Próximo mês"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="grid" id="cal-grid"></div>
+      <div class="legend">
+        <span><i style="background:var(--green)"></i>Concluído</span>
+        <span><i style="background:var(--blueT);outline:2px solid var(--blue)"></i>Hoje</span>
+        <span><i style="background:var(--gray)"></i>Pendente</span>
+        <span><i style="background:var(--gray);box-shadow:inset 0 -5px 0 var(--late)"></i>Atrasado</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row"><h3>Recuperar leituras</h3><span class="sp"></span><span class="chip l" id="cal-atr-n">0</span></div>
+      <p class="muted small" style="margin:6px 0 12px" id="cal-atr-txt"></p>
+      <button class="btn ghost wide" type="button" data-act="atrasadas">Ver leituras atrasadas</button>
+    </div>
+  </section>
+
+  <!-- LINHA DO TEMPO -->
+  <section class="view" id="v-linha" aria-labelledby="h-linha">
+    <h2 id="h-linha">Linha do tempo bíblica</h2>
+    <p class="muted small" style="margin:6px 0 14px">As épocas na ordem em que você vai ler. Datas aproximadas, segundo a cronologia usada nas publicações da Tradução do Novo Mundo; outras obras podem dar datas diferentes.</p>
+    <div id="linha-lista"></div>
+  </section>
+
+  <!-- PROGRESSO -->
+  <section class="view" id="v-progresso" aria-labelledby="h-prog">
+    <h2 id="h-prog">Progresso</h2>
+    <div class="stats" style="margin-top:14px">
+      <div class="stat"><b id="pg-pct">0%</b><span>da Bíblia lida</span></div>
+      <div class="stat"><b id="pg-caps">0</b><span>de 1.189 capítulos</span></div>
+      <div class="stat"><b id="pg-dias">0</b><span>de 365 dias</span></div>
+      <div class="stat"><b id="pg-ant">0</b><span>leituras adiantadas</span></div>
+    </div>
+    <div class="card">
+      <h3>Por época</h3>
+      <div id="pg-eras"></div>
+    </div>
+    <div class="card">
+      <details>
+        <summary>Capítulos lidos por livro</summary>
+        <div class="books" id="pg-livros"></div>
+      </details>
+    </div>
+    <div class="card">
+      <h3>Ajustes</h3>
+      <label for="cfg-nome">Seu nome (para a saudação)</label>
+      <input id="cfg-nome" type="text" autocomplete="given-name" placeholder="Ex.: Ana">
+      <label for="cfg-inicio">Data de início do plano</label>
+      <input id="cfg-inicio" type="date">
+      <p class="muted small" style="margin:6px 0 0">Ao mudar a data, cada leitura concluída continua concluída; só muda o dia do calendário de cada leitura.</p>
+      <button class="btn wide" type="button" id="cfg-salvar" style="margin-top:14px">Salvar ajustes</button>
+      <p class="small" id="cfg-msg" role="status" style="margin:8px 0 0"></p>
+    </div>
+    <div class="card">
+      <h3>Cópia de segurança</h3>
+      <p class="muted small" style="margin:6px 0 12px" id="sync-txt">O progresso é salvo automaticamente neste aparelho.</p>
+      <div class="row">
+        <button class="btn ghost" type="button" id="bk-copiar">Copiar backup</button>
+        <button class="btn line" type="button" data-act="restaurar">Restaurar backup</button>
+      </div>
+      <p class="small" id="bk-msg" role="status" style="margin:8px 0 0"></p>
+    </div>
+    <div class="card">
+      <h3>Reiniciar o plano</h3>
+      <p class="muted small" style="margin:6px 0 12px">Apaga todas as leituras marcadas e começa de novo.</p>
+      <button class="btn line wide" type="button" data-act="reiniciar">Reiniciar plano</button>
+    </div>
+    <p class="muted small" style="margin:18px 4px">Nomes dos livros conforme a Tradução do Novo Mundo. O app não reproduz o texto bíblico: cada referência abre o capítulo no JW.ORG. Os resumos são breves descrições dos acontecimentos.</p>
+  </section>
+
+  <!-- DIA -->
+  <section class="view" id="v-dia" aria-labelledby="dia-titulo">
+    <div class="dayhead">
+      <button class="iconbtn" type="button" id="dia-voltar" aria-label="Voltar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="sp">
+        <div class="muted small" id="dia-sub"></div>
+        <h2 id="dia-titulo" style="font-size:24px"></h2>
+      </div>
+      <span id="dia-chip"></span>
+    </div>
+    <div class="card">
+      <div class="chip" id="dia-era"></div>
+      <div class="refs" id="dia-refs"></div>
+      <p class="muted small" style="margin:10px 0 0">Toque num capítulo para lê-lo no JW.ORG.</p>
+    </div>
+    <div class="card">
+      <h3>O que acontece nesta leitura</h3>
+      <div id="dia-segs"></div>
+    </div>
+    <button class="btn wide" type="button" id="dia-marcar">Marcar leitura como concluída</button>
+    <p class="muted small" id="dia-feito" style="text-align:center;margin:8px 0 0"></p>
+    <div class="nav2" style="margin-top:14px">
+      <button class="btn line" type="button" id="dia-ant">‹ Dia anterior</button>
+      <button class="btn line" type="button" id="dia-prox">Próximo dia ›</button>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs" aria-label="Navegação principal">
+  <a href="#inicio" data-tab="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Início</a>
+  <a href="#plano" data-tab="plano"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5v13c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13"/></svg>Plano</a>
+  <a href="#calendario" data-tab="calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Calendário</a>
+  <a href="#linha" data-tab="linha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3v18"/><circle cx="6" cy="7" r="2.2" fill="currentColor"/><circle cx="6" cy="17" r="2.2" fill="currentColor"/><path d="M10 7h10M10 17h7M10 12h9"/></svg>Linha do Tempo</a>
+  <a href="#progresso" data-tab="progresso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>Progresso</a>
+</nav>
+
+<div class="scrim" id="scrim" role="dialog" aria-modal="true" aria-labelledby="sheet-h">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<script type="application/json" id="plan-data">__PLAN__</script>
+<script>
+{
+const PLAN = JSON.parse(document.getElementById('plan-data').textContent);
+const TOTAL = 1189, NDAYS = PLAN.days.length;
+const BOOK = Object.fromEntries(PLAN.books.map(b => [b.k, b]));
+const ERA = Object.fromEntries(PLAN.eras.map(e => [e.id, e]));
+const KEY = 'minha-biblia-1-ano:v1';
+const JW = 'https://www.jw.org/pt/biblioteca/biblia/biblia-de-estudo/livros/';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const SEM = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+const MOTIVA = [
+  'Mais um passo dado. Cada capítulo ajuda a ver como as promessas de Jeová se cumprem ao longo da história.',
+  'Muito bem! A constância de cada dia faz a diferença no fim do ano.',
+  'Leitura concluída. Que tal pensar por um momento no que mais chamou sua atenção hoje?',
+  'Parabéns! Você está acompanhando a história bíblica passo a passo.',
+  'Ótimo trabalho. Pouco a pouco, a Bíblia inteira vai ganhando sentido como uma só história.',
+  'Feito! Ler todos os dias é um hábito que fortalece a fé.',
+  'Excelente. Amanhã a história continua de onde você parou.',
+  'Leitura do dia concluída. Seu esforço vale a pena.'
+];
+
+/* ---------- datas (sempre no horário local) ---------- */
+const pad = n => String(n).padStart(2, '0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const diffDays = (a, b) => Math.round((parse(iso(a)) - parse(iso(b))) / 864e5);
+const longDate = d => `${SEM[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`;
+const shortDate = d => `${d.getDate()} de ${MESES[d.getMonth()]}`;
+const today = () => new Date();
+function defaultStart() {
+  const t = today();
+  return t.getMonth() === 11 ? `${t.getFullYear() + 1}-01-01` : `${t.getFullYear()}-01-01`;
+}
+
+/* ---------- estado ---------- */
+let S = { v: 1, name: '', start: defaultStart(), setup: false, done: {}, updated: 0 };
+function normalize(o) {
+  const r = { v: 1, name: '', start: defaultStart(), setup: false, done: {}, updated: 0 };
+  if (o && typeof o === 'object') {
+    if (typeof o.name === 'string') r.name = o.name.slice(0, 40);
+    if (typeof o.start === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.start)) r.start = o.start;
+    r.setup = !!o.setup;
+    if (o.done && typeof o.done === 'object') for (const [k, v] of Object.entries(o.done)) {
+      const n = +k; if (n >= 1 && n <= NDAYS && typeof v === 'string') r.done[n] = v;
+    }
+    r.updated = +o.updated || 0;
+  }
+  return r;
+}
+try { const raw = localStorage.getItem(KEY); if (raw) S = normalize(JSON.parse(raw)); } catch (e) {}
+let storageOk = true;
+function save() {
+  S.updated = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify(S)); storageOk = true; } catch (e) { storageOk = false; }
+  pushRemote();
+}
+
+/* ---------- sincronização com a conta Claude (quando o app roda no claude.ai) ---------- */
+let remote = null, pushing = false, pushAgain = false, pushTimer = null;
+function pushRemote() {
+  if (!remote) return;
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(async () => {
+    if (pushing) { pushAgain = true; return; }
+    pushing = true;
+    try { await remote.set(JSON.parse(JSON.stringify(S))); } catch (e) {}
+    pushing = false;
+    if (pushAgain) { pushAgain = false; pushRemote(); }
+  }, 700);
+}
+async function initRemote() {
+  try {
+    if (!window.claude || typeof window.claude.use !== 'function') return;
+    const db = await window.claude.use('db'); if (!db) return;
+    const user = await window.claude.use('user'); if (!user || !user.id) return;
+    const id = await user.id(); if (!id) return;
+    const ref = db.doc(`data/users/${id}/state`);
+    const snap = await ref.get();
+    remote = ref;
+    if (snap.exists) {
+      const r = normalize(snap.data());
+      if (r.updated > S.updated) { S = r; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} route(); }
+      else if (S.updated > r.updated) pushRemote();
+    } else if (!(snap.metadata && snap.metadata.fromCache) && S.updated) pushRemote();
+    $('sync-txt').textContent = 'O progresso é salvo automaticamente neste aparelho e na sua conta Claude, para abrir em outros aparelhos.';
+  } catch (e) { remote = null; }
+}
+
+/* ---------- cálculos ---------- */
+const startDate = () => parse(S.start);
+const dateOf = n => addDays(startDate(), n - 1);
+const todayN = () => diffDays(today(), startDate()) + 1; // pode ser <1 ou >365
+const isDone = n => !!S.done[n];
+const chaptersOf = n => PLAN.days[n - 1].c.length;
+function stats() {
+  const tn = todayN();
+  let caps = 0, dias = 0, ant = 0;
+  for (const k in S.done) { const n = +k; dias++; caps += chaptersOf(n); if (n > tn) ant++; }
+  const late = [];
+  for (let n = 1; n <= Math.min(NDAYS, tn - 1); n++) if (!isDone(n)) late.push(n);
+  return { tn, caps, dias, ant, late, pct: caps / TOTAL };
+}
+function streak() {
+  const set = new Set(Object.values(S.done).map(t => iso(new Date(t))));
+  let d = today(), n = 0;
+  if (!set.has(iso(d))) d = addDays(d, -1);
+  while (set.has(iso(d))) { n++; d = addDays(d, -1); }
+  return n;
+}
+function refsLabel(n) {
+  const groups = [];
+  for (const [b, c] of PLAN.days[n - 1].c) {
+    const g = groups[groups.length - 1];
+    if (g && g.b === b) g.cs.push(c); else groups.push({ b, cs: [c] });
+  }
+  return groups.map(g => {
+    const parts = []; let a = g.cs[0], p = a;
+    for (const c of g.cs.slice(1).concat(null)) {
+      if (c === p + 1) { p = c; continue; }
+      parts.push(a === p ? `${a}` : `${a}–${p}`); a = p = c;
+    }
+    return `${BOOK[g.b].n} ${parts.join(', ')}`;
+  }).join('; ');
+}
+const erasOf = n => [...new Set(PLAN.days[n - 1].c.map(x => PLAN.segs[x[2]].e))];
+const jwLink = (b, c) => `${JW}${BOOK[b].u}/${c}/`;
+const fmt = n => n.toLocaleString('pt-BR');
+
+/* ---------- navegação ---------- */
+let current = 'inicio', backTo = 'inicio';
+function route() {
+  const h = location.hash.slice(1) || 'inicio';
+  const m = h.match(/^dia-(\d+)$/);
+  let v = m ? 'dia' : h;
+  if (!$('v-' + v)) v = 'inicio';
+  if (v !== 'dia' && v !== current) backTo = v;
+  if (v !== 'dia') backTo = v;
+  current = v;
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  document.querySelectorAll('nav.tabs a').forEach(a => a.setAttribute('aria-current', a.dataset.tab === (v === 'dia' ? backTo : v) ? 'page' : 'false'));
+  ({ inicio: renderHome, plano: renderPlan, calendario: renderCal, linha: renderLine, progresso: renderProg, dia: () => renderDay(+m[1]) })[v]();
+}
+function go(h) { if (location.hash === '#' + h) route(); else location.hash = h; window.scrollTo(0, 0); }
+const openDay = n => go('dia-' + Math.max(1, Math.min(NDAYS, n)));
+window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
+
+/* ---------- Início ---------- */
+function greeting() {
+  const h = today().getHours();
+  const g = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+  return S.name ? `${g}, ${S.name}!` : `${g}!`;
+}
+function renderHome() {
+  const st = stats();
+  $('hoje-data').textContent = longDate(today());
+  $('h-inicio').textContent = greeting();
+  const btn = $('btn-comecar');
+  let target;
+  if (st.tn < 1) {
+    $('hoje-rotulo').textContent = `O plano começa em ${shortDate(startDate())} (faltam ${1 - st.tn} dia${1 - st.tn > 1 ? 's' : ''})`;
+    $('hoje-refs').textContent = 'Dia 1 · ' + refsLabel(1);
+    $('hoje-era').textContent = 'Você pode começar antes, se quiser.';
+    target = 1; btn.textContent = isDone(1) ? 'Ver leitura do dia 1' : 'Ler o dia 1 agora';
+  } else if (st.tn > NDAYS) {
+    const next = firstPending();
+    $('hoje-rotulo').textContent = 'O período do plano terminou';
+    $('hoje-refs').textContent = next ? `Ainda falta: dia ${next} · ${refsLabel(next)}` : 'Você leu a Bíblia inteira!';
+    $('hoje-era').textContent = next ? 'Continue no seu ritmo para concluir.' : 'Parabéns pela dedicação.';
+    target = next || NDAYS; btn.textContent = next ? 'Continuar leitura' : 'Ver o último dia';
+  } else {
+    $('hoje-rotulo').textContent = `Leitura de hoje · dia ${st.tn} de ${NDAYS}`;
+    $('hoje-refs').textContent = refsLabel(st.tn);
+    $('hoje-era').textContent = erasOf(st.tn).map(e => ERA[e].t).join(' · ');
+    target = st.tn;
+    btn.textContent = isDone(st.tn) ? 'Leitura de hoje concluída ✓' : 'Começar leitura';
+  }
+  btn.classList.toggle('ok', isDone(target) && st.tn >= 1 && st.tn <= NDAYS);
+  btn.onclick = () => openDay(target);
+  const pct = st.pct * 100;
+  $('ring-arc').setAttribute('stroke-dashoffset', (276.46 * (1 - st.pct)).toFixed(2));
+  $('ring-txt').textContent = (pct > 0 && pct < 10 ? pct.toFixed(1).replace('.', ',') : Math.round(pct)) + '%';
+  $('ring-sub').textContent = `${fmt(st.caps)} de 1.189 capítulos · ${st.dias} de ${NDAYS} dias`;
+  const exp = Math.max(0, Math.min(NDAYS, st.tn));
+  $('ano-bar').style.width = (st.dias / NDAYS * 100) + '%';
+  $('ano-mark').style.left = `calc(${exp / NDAYS * 100}% - 1px)`;
+  $('ano-txt').textContent = `${st.dias} de ${NDAYS} dias`;
+  $('st-dias').textContent = st.dias;
+  $('st-caps').textContent = fmt(st.caps);
+  $('st-seq').textContent = streak();
+  $('st-atr').textContent = st.late.length;
+  $('card-atrasadas').hidden = st.late.length === 0;
+  const en = Math.max(1, Math.min(NDAYS, st.tn));
+  const e = ERA[erasOf(en)[0]];
+  $('era-desc').innerHTML = `<b style="color:var(--ink)">${esc(e.t)}</b> · ${esc(e.p)}<br>${esc(e.r)}`;
+}
+function firstPending() { for (let n = 1; n <= NDAYS; n++) if (!isDone(n)) return n; return 0; }
+
+/* ---------- Plano ---------- */
+let filtro = 'todos';
+function renderPlan() {
+  const st = stats(), q = $('busca').value.trim().toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const lateSet = new Set(st.late);
+  let html = '', curMonth = '', open = false, count = 0;
+  for (let n = 1; n <= NDAYS; n++) {
+    const ok = isDone(n), late = lateSet.has(n);
+    if (filtro === 'pend' && ok) continue;
+    if (filtro === 'ok' && !ok) continue;
+    if (filtro === 'late' && !late) continue;
+    const label = refsLabel(n);
+    if (q && !label.toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(q)) continue;
+    const d = dateOf(n), mk = `${MESES[d.getMonth()]} de ${d.getFullYear()}`;
+    if (mk !== curMonth) { if (open) html += '</div>'; html += `<div class="month">${mk[0].toUpperCase() + mk.slice(1)}</div><div class="list">`; curMonth = mk; open = true; }
+    const cls = ok ? 'ok' : n === st.tn ? 'now' : late ? 'late' : '';
+    const status = ok ? 'Concluída' : n === st.tn ? 'Hoje' : late ? 'Atrasada' : n > st.tn ? 'Pendente' : 'Pendente';
+    html += `<button type="button" class="item ${cls}" data-day="${n}" id="pl-${n}"><span class="num">${n}</span><span class="sp"><span class="t">${esc(label)}</span><br><span class="s">${d.getDate()}/${pad(d.getMonth() + 1)} · ${esc(ERA[erasOf(n)[0]].t)} · ${status}</span></span></button>`;
+    count++;
+  }
+  if (open) html += '</div>';
+  $('plano-lista').innerHTML = count ? html : '<div class="card muted">Nenhuma leitura encontrada com esse filtro.</div>';
+}
+$('busca').addEventListener('input', renderPlan);
+document.querySelectorAll('.filters button').forEach(b => b.addEventListener('click', () => {
+  filtro = b.dataset.f;
+  document.querySelectorAll('.filters button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  renderPlan();
+}));
+$('plano-lista').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (b) openDay(+b.dataset.day); });
+
+/* ---------- Calendário ---------- */
+let calY, calM;
+function calInit() {
+  const t = today(), s = startDate(), e = dateOf(NDAYS);
+  let d = t < s ? s : t > e ? e : t;
+  calY = d.getFullYear(); calM = d.getMonth();
+}
+function renderCal() {
+  if (calY === undefined) calInit();
+  const st = stats(), lateSet = new Set(st.late);
+  const s = startDate(), e = dateOf(NDAYS);
+  $('cal-mes').textContent = `${MESES[calM][0].toUpperCase() + MESES[calM].slice(1)} de ${calY}`;
+  const first = new Date(calY, calM, 1), days = new Date(calY, calM + 1, 0).getDate();
+  let html = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map(w => `<div class="wd">${w}</div>`).join('');
+  for (let i = 0; i < first.getDay(); i++) html += '<div class="cell empty"></div>';
+  for (let d = 1; d <= days; d++) {
+    const dt = new Date(calY, calM, d), n = diffDays(dt, s) + 1;
+    if (n < 1 || n > NDAYS) { html += `<div class="cell out">${d}</div>`; continue; }
+    const cls = [isDone(n) ? 'ok' : '', lateSet.has(n) ? 'late' : '', n === st.tn ? 'today' : ''].join(' ');
+    const lab = `${d} de ${MESES[calM]}, dia ${n}: ${refsLabel(n)}, ${isDone(n) ? 'concluída' : lateSet.has(n) ? 'atrasada' : 'pendente'}`;
+    html += `<button type="button" class="cell ${cls}" data-day="${n}" aria-label="${esc(lab)}">${d}</button>`;
+  }
+  $('cal-grid').innerHTML = html;
+  $('cal-prev').disabled = new Date(calY, calM, 1) <= new Date(s.getFullYear(), s.getMonth(), 1);
+  $('cal-next').disabled = new Date(calY, calM, 1) >= new Date(e.getFullYear(), e.getMonth(), 1);
+  $('cal-atr-n').textContent = st.late.length;
+  $('cal-atr-txt').textContent = st.late.length
+    ? `Há ${st.late.length} leitura${st.late.length > 1 ? 's' : ''} de dias que já passaram. Ao marcar uma delas, ela fica verde e guarda a data em que você leu.`
+    : 'Nenhuma leitura atrasada. Muito bem!';
+}
+$('cal-grid').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (b) openDay(+b.dataset.day); });
+$('cal-prev').addEventListener('click', () => { calM--; if (calM < 0) { calM = 11; calY--; } renderCal(); });
+$('cal-next').addEventListener('click', () => { calM++; if (calM > 11) { calM = 0; calY++; } renderCal(); });
+
+/* ---------- Linha do tempo ---------- */
+function eraInfo() {
+  const info = {};
+  PLAN.days.forEach(day => day.c.forEach(([b, c, s]) => {
+    const e = PLAN.segs[s].e;
+    const o = info[e] || (info[e] = { first: day.d, last: day.d, books: [], caps: 0, read: 0 });
+    o.last = day.d; o.caps++; if (isDone(day.d)) o.read++;
+    if (!o.books.includes(b)) o.books.push(b);
+  }));
+  return info;
+}
+function renderLine() {
+  const info = eraInfo();
+  $('linha-lista').innerHTML = PLAN.eras.map(e => {
+    const o = info[e.id];
+    const evs = PLAN.timeline.filter(t => t.e === e.id).map(t => `
+      <div class="ev"><div class="when">${esc(t.p)}</div><div class="what"><b>${esc(t.t)}</b>
+      <div class="kv"><b>Personagens:</b> ${esc(t.pe)}</div>
+      <div class="kv"><b>Livros:</b> ${esc(t.l)} · <b>Ref.:</b> ${esc(BOOK[t.b].n)} ${t.c}</div>
+      <button type="button" class="link" data-day="${t.d}">Ler no dia ${t.d}</button></div></div>`).join('');
+    return `<div class="era"><span class="dot"></span><div class="card">
+      <div class="per">${esc(e.p)}</div><h3 style="margin:2px 0 8px">${esc(e.t)}</h3>
+      <p class="small" style="margin:0 0 8px">${esc(e.r)}</p>
+      <div class="kv"><b>Personagens principais:</b> ${esc(e.pe)}</div>
+      <div class="kv"><b>Livros:</b> ${o.books.map(b => esc(BOOK[b].n)).join(', ')}</div>
+      <div class="kv"><b>Leitura:</b> dias ${o.first} a ${o.last} · ${o.caps} capítulos · ${o.read} lidos</div>
+      ${evs}</div></div>`;
+  }).join('');
+}
+$('linha-lista').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (b) openDay(+b.dataset.day); });
+
+/* ---------- Progresso ---------- */
+function renderProg() {
+  const st = stats(), info = eraInfo();
+  $('pg-pct').textContent = (st.pct * 100).toFixed(st.pct > 0 && st.pct < .1 ? 1 : 0).replace('.', ',') + '%';
+  $('pg-caps').textContent = fmt(st.caps);
+  $('pg-dias').textContent = st.dias;
+  $('pg-ant').textContent = st.ant;
+  $('pg-eras').innerHTML = PLAN.eras.map(e => {
+    const o = info[e.id], p = o.read / o.caps * 100;
+    return `<div class="erabar"><div class="row"><span>${esc(e.t)}</span><span class="sp"></span><span class="muted">${o.read}/${o.caps}</span></div><div class="bar"><i style="width:${p}%"></i></div></div>`;
+  }).join('');
+  const per = {};
+  for (const k in S.done) PLAN.days[k - 1].c.forEach(([b]) => per[b] = (per[b] || 0) + 1);
+  $('pg-livros').innerHTML = PLAN.books.map(b => `<div><span>${esc(b.n)}</span><span class="${(per[b.k] || 0) === b.ch ? '' : 'muted'}">${per[b.k] || 0}/${b.ch}</span></div>`).join('');
+  if (document.activeElement !== $('cfg-nome')) $('cfg-nome').value = S.name;
+  if (document.activeElement !== $('cfg-inicio')) $('cfg-inicio').value = S.start;
+  if (!storageOk) $('sync-txt').textContent = 'Atenção: este navegador não permitiu salvar dados. Use "Copiar backup" para guardar seu progresso.';
+}
+$('cfg-salvar').addEventListener('click', () => {
+  const nome = $('cfg-nome').value.trim().slice(0, 40), ini = $('cfg-inicio').value;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ini)) { $('cfg-msg').textContent = 'Escolha uma data de início válida.'; return; }
+  S.name = nome; S.start = ini; S.setup = true; save(); calY = undefined;
+  $('cfg-msg').textContent = 'Ajustes salvos.';
+  renderProg();
+});
+$('bk-copiar').addEventListener('click', async () => {
+  const txt = JSON.stringify({ app: 'minha-biblia-1-ano', ...S });
+  try { await navigator.clipboard.writeText(txt); $('bk-msg').textContent = 'Backup copiado. Cole em um lugar seguro, como suas notas.'; }
+  catch (e) { sheet(`<h3 id="sheet-h">Seu backup</h3><p class="small muted">Selecione e copie o texto abaixo.</p><textarea readonly id="bk-txt">${esc(txt)}</textarea><button class="btn wide" type="button" data-close style="margin-top:12px">Fechar</button>`); }
+});
+
+/* ---------- Dia ---------- */
+let dayN = 1;
+function renderDay(n) {
+  dayN = n = Math.max(1, Math.min(NDAYS, n));
+  const st = stats(), d = dateOf(n), ok = isDone(n), late = st.late.includes(n);
+  $('dia-sub').textContent = `Dia ${n} de ${NDAYS} · ${longDate(d)}`;
+  $('dia-titulo').textContent = refsLabel(n);
+  $('dia-chip').innerHTML = ok ? '<span class="chip g">Concluída</span>' : n === st.tn ? '<span class="chip">Hoje</span>' : late ? '<span class="chip l">Atrasada</span>' : n > st.tn ? '<span class="chip n">Adiantar</span>' : '';
+  $('dia-era').textContent = erasOf(n).map(e => ERA[e].t).join(' → ');
+  $('dia-refs').innerHTML = PLAN.days[n - 1].c.map(([b, c]) =>
+    `<a class="ref" href="${jwLink(b, c)}" target="_blank" rel="noopener"><b>${esc(BOOK[b].n)} ${c}</b><span>Ler no JW.ORG ↗</span></a>`).join('');
+  const segIds = [...new Set(PLAN.days[n - 1].c.map(x => x[2]))];
+  $('dia-segs').innerHTML = segIds.map(i => {
+    const s = PLAN.segs[i];
+    const here = PLAN.days[n - 1].c.filter(x => x[2] === i).map(x => x[1]);
+    const whole = here.length === s.cs.length;
+    const rng = s.cs.length > 1 ? `${BOOK[s.b].n} ${s.cs[0]}${s.cs.length > 1 ? (s.b === 'Psa' ? ' e outros' : '–' + s.cs[s.cs.length - 1]) : ''}` : `${BOOK[s.b].n} ${s.cs[0]}`;
+    return `<div class="seg"><div class="h">${esc(rng)}${whole ? '' : ' · este trecho continua em outro dia'}</div><div>${esc(s.t)}</div>
+      ${s.n ? `<div class="note"><b>Posição aproximada:</b> ${esc(s.n)}</div>` : ''}</div>`;
+  }).join('');
+  const btn = $('dia-marcar');
+  btn.textContent = ok ? 'Desmarcar leitura' : 'Marcar leitura como concluída';
+  btn.className = ok ? 'btn line wide' : 'btn done wide';
+  const dd = ok ? new Date(S.done[n]) : null;
+  $('dia-feito').textContent = ok ? `Concluída em ${dd.getDate()}/${pad(dd.getMonth() + 1)}/${dd.getFullYear()}${iso(dd) > iso(d) ? ' (recuperada)' : iso(dd) < iso(d) ? ' (adiantada)' : ''}.` : (n > st.tn ? 'Você pode ler antes do dia programado.' : '');
+  $('dia-ant').disabled = n <= 1; $('dia-prox').disabled = n >= NDAYS;
+}
+$('dia-marcar').addEventListener('click', () => {
+  const n = dayN;
+  if (isDone(n)) { delete S.done[n]; save(); renderDay(n); return; }
+  S.done[n] = new Date().toISOString(); save(); renderDay(n);
+  celebrate(n);
+});
+$('dia-ant').addEventListener('click', () => openDay(dayN - 1));
+$('dia-prox').addEventListener('click', () => openDay(dayN + 1));
+$('dia-voltar').addEventListener('click', () => go(backTo || 'inicio'));
+
+function celebrate(n) {
+  const st = stats();
+  const all = st.dias === NDAYS;
+  const late = n < st.tn, early = n > st.tn;
+  const msg = all ? 'Você concluiu a leitura da Bíblia inteira, da criação ao Apocalipse. Que conquista!'
+    : MOTIVA[(n * 7 + st.dias) % MOTIVA.length];
+  const head = all ? 'Bíblia concluída!' : late ? 'Leitura recuperada!' : early ? 'Leitura adiantada!' : 'Leitura concluída!';
+  const next = n < NDAYS ? n + 1 : 0;
+  const lateNext = st.late.find(x => x !== n);
+  sheet(`<div class="celebrate"><div class="check"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <div class="big" id="sheet-h">${head}</div><p>${esc(msg)}</p>
+    <p class="muted small">${fmt(st.caps)} de 1.189 capítulos · ${(st.pct * 100).toFixed(st.pct < .1 ? 1 : 0).replace('.', ',')}% da Bíblia · ${streak()} dia(s) seguido(s)</p></div>
+    ${lateNext ? `<button class="btn ghost wide" type="button" data-go="${lateNext}" style="margin-top:6px">Recuperar o dia ${lateNext}</button>` : ''}
+    ${next && !lateNext ? `<button class="btn ghost wide" type="button" data-go="${next}" style="margin-top:6px">Ver o dia ${next}</button>` : ''}
+    <button class="btn wide" type="button" data-close style="margin-top:10px">Continuar</button>`);
+}
+
+/* ---------- folhas (diálogos) ---------- */
+function sheet(html) { $('sheet').innerHTML = html; $('scrim').classList.add('on'); const f = $('sheet').querySelector('input,textarea,button'); if (f) f.focus(); }
+function closeSheet() { $('scrim').classList.remove('on'); $('sheet').innerHTML = ''; }
+$('scrim').addEventListener('click', e => {
+  if (e.target === $('scrim') || e.target.closest('[data-close]')) { closeSheet(); route(); return; }
+  const g = e.target.closest('[data-go]'); if (g) { closeSheet(); openDay(+g.dataset.go); return; }
+  const a = e.target.closest('[data-sheetact]'); if (a) sheetAct(a.dataset.sheetact);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('scrim').classList.contains('on')) closeSheet(); });
+
+function sheetAct(act) {
+  if (act === 'reiniciar-ok') {
+    S.done = {}; save(); closeSheet(); go('inicio');
+  } else if (act === 'restaurar-ok') {
+    try {
+      const o = JSON.parse($('rs-txt').value);
+      if (!o || o.app !== 'minha-biblia-1-ano') throw 0;
+      const keepUpd = S.updated; S = normalize(o); S.setup = true; save();
+      closeSheet(); calY = undefined; go('progresso');
+      $('bk-msg').textContent = `Backup restaurado: ${Object.keys(S.done).length} leituras.`;
+    } catch (e) { $('rs-msg').textContent = 'Não reconheci esse texto como um backup deste app.'; }
+  } else if (act === 'boas-vindas-ok') {
+    const ini = $('bv-inicio').value;
+    S.name = $('bv-nome').value.trim().slice(0, 40);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(ini)) S.start = ini;
+    S.setup = true; save(); closeSheet(); calY = undefined; go('inicio');
+  }
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  const act = a.dataset.act;
+  if (act === 'irhoje') {
+    const tn = Math.max(1, Math.min(NDAYS, todayN()));
+    filtro = 'todos'; $('busca').value = ''; document.querySelectorAll('.filters button').forEach(x => x.setAttribute('aria-pressed', x.dataset.f === 'todos'));
+    renderPlan(); const el = $('pl-' + tn); if (el) el.scrollIntoView({ block: 'center' });
+  } else if (act === 'atrasadas') {
+    const st = stats();
+    if (!st.late.length) { sheet('<h3 id="sheet-h">Nenhuma leitura atrasada</h3><p class="muted">Você está em dia com o plano.</p><button class="btn wide" type="button" data-close>Fechar</button>'); return; }
+    sheet(`<h3 id="sheet-h">Leituras atrasadas (${st.late.length})</h3><p class="muted small">Toque numa leitura para abrir. Ao concluir, ela é registrada com a data de hoje, sem apagar nada do histórico.</p>
+      <div class="list" style="margin-top:10px">${st.late.slice(0, 120).map(n => { const d = dateOf(n); return `<button type="button" class="item late" data-go="${n}"><span class="num">${n}</span><span class="sp"><span class="t">${esc(refsLabel(n))}</span><br><span class="s">Programada para ${d.getDate()}/${pad(d.getMonth() + 1)}</span></span></button>`; }).join('')}</div>
+      ${st.late.length > 120 ? '<p class="muted small">Mostrando as 120 mais antigas.</p>' : ''}
+      <button class="btn wide" type="button" data-go="${st.late[0]}" style="margin-top:12px">Começar pela mais antiga</button>
+      <button class="btn line wide" type="button" data-close style="margin-top:8px">Fechar</button>`);
+  } else if (act === 'reiniciar') {
+    sheet(`<h3 id="sheet-h">Reiniciar o plano?</h3><p>Isso apaga as ${Object.keys(S.done).length} leituras marcadas. A data de início e o seu nome continuam.</p>
+      <p class="muted small">Se quiser guardar o histórico, use antes "Copiar backup".</p>
+      <button class="btn wide" type="button" data-sheetact="reiniciar-ok" style="background:var(--late)">Sim, reiniciar</button>
+      <button class="btn line wide" type="button" data-close style="margin-top:8px">Cancelar</button>`);
+  } else if (act === 'restaurar') {
+    sheet(`<h3 id="sheet-h">Restaurar backup</h3><p class="muted small">Cole aqui o texto copiado com "Copiar backup". O progresso atual será substituído.</p>
+      <textarea id="rs-txt" aria-label="Texto do backup"></textarea><p class="small" id="rs-msg" role="status"></p>
+      <button class="btn wide" type="button" data-sheetact="restaurar-ok">Restaurar</button>
+      <button class="btn line wide" type="button" data-close style="margin-top:8px">Cancelar</button>`);
+  }
+});
+
+function welcome() {
+  sheet(`<h3 id="sheet-h" style="font-size:24px">Bem-vindo ao Minha Bíblia em 1 Ano</h3>
+    <p class="small">Você vai ler a Bíblia inteira em 365 dias, seguindo a ordem dos acontecimentos: da criação, passando por Jó, Moisés, os reis e profetas, até Jesus, a congregação cristã e o Apocalipse.</p>
+    <label for="bv-nome">Como podemos chamar você?</label>
+    <input id="bv-nome" type="text" autocomplete="given-name" placeholder="Seu nome (opcional)">
+    <label for="bv-inicio">Quando você quer começar?</label>
+    <input id="bv-inicio" type="date" value="${esc(S.start)}">
+    <p class="muted small" style="margin:6px 0 14px">Dá para mudar depois em Progresso → Ajustes.</p>
+    <button class="btn wide" type="button" data-sheetact="boas-vindas-ok">Começar o plano</button>`);
+}
+
+/* ---------- início ---------- */
+route();
+if (!S.setup && !Object.keys(S.done).length) welcome();
+setTimeout(initRemote, 0);
+// atualiza "hoje" se o app ficar aberto de um dia para o outro
+let lastDay = iso(today());
+document.addEventListener('visibilitychange', () => { if (!document.hidden && iso(today()) !== lastDay) { lastDay = iso(today()); calY = undefined; route(); } });
+// funciona offline quando publicado num site próprio (ex.: GitHub Pages)
+try {
+  if ('serviceWorker' in navigator && window.top === window && /^https:$/.test(location.protocol) && !/claude\.(ai|site)|claudeusercontent/.test(location.hostname))
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+} catch (e) {}
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

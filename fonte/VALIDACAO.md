@@ -1,0 +1,80 @@
+# Validação do plano Minha Bíblia em 1 Ano
+
+- Livros: 66 (Antigo Testamento 39, Escrituras Gregas 27)
+- Capítulos esperados: 1189
+- Capítulos no plano: 1189 (distintos: 1189)
+- Repetidos: 0 · Faltando: 0 · Inválidos: 0
+- Dias: 365 · dias com 3 capítulos: 271 · dias com 4 capítulos: 94
+- Trechos (acontecimentos) na ordem histórica: 359
+- Capítulos em posição marcada como aproximada: 706
+- Dias que começam no meio de um trecho de vários capítulos: 161
+- Custo da divisão (quanto menor, menos cortes): 307.7
+
+## Capítulos por livro (conferidos com o total de cada livro)
+
+- Gênesis: 50/50 OK
+- Êxodo: 40/40 OK
+- Levítico: 27/27 OK
+- Números: 36/36 OK
+- Deuteronômio: 34/34 OK
+- Josué: 24/24 OK
+- Juízes: 21/21 OK
+- Rute: 4/4 OK
+- 1 Samuel: 31/31 OK
+- 2 Samuel: 24/24 OK
+- 1 Reis: 22/22 OK
+- 2 Reis: 25/25 OK
+- 1 Crônicas: 29/29 OK
+- 2 Crônicas: 36/36 OK
+- Esdras: 10/10 OK
+- Neemias: 13/13 OK
+- Ester: 10/10 OK
+- Jó: 42/42 OK
+- Salmos: 150/150 OK
+- Provérbios: 31/31 OK
+- Eclesiastes: 12/12 OK
+- Cântico de Salomão: 8/8 OK
+- Isaías: 66/66 OK
+- Jeremias: 52/52 OK
+- Lamentações: 5/5 OK
+- Ezequiel: 48/48 OK
+- Daniel: 12/12 OK
+- Oseias: 14/14 OK
+- Joel: 3/3 OK
+- Amós: 9/9 OK
+- Obadias: 1/1 OK
+- Jonas: 4/4 OK
+- Miqueias: 7/7 OK
+- Naum: 3/3 OK
+- Habacuque: 3/3 OK
+- Sofonias: 3/3 OK
+- Ageu: 2/2 OK
+- Zacarias: 14/14 OK
+- Malaquias: 4/4 OK
+- Mateus: 28/28 OK
+- Marcos: 16/16 OK
+- Lucas: 24/24 OK
+- João: 21/21 OK
+- Atos: 28/28 OK
+- Romanos: 16/16 OK
+- 1 Coríntios: 16/16 OK
+- 2 Coríntios: 13/13 OK
+- Gálatas: 6/6 OK
+- Efésios: 6/6 OK
+- Filipenses: 4/4 OK
+- Colossenses: 4/4 OK
+- 1 Tessalonicenses: 5/5 OK
+- 2 Tessalonicenses: 3/3 OK
+- 1 Timóteo: 6/6 OK
+- 2 Timóteo: 4/4 OK
+- Tito: 3/3 OK
+- Filêmon: 1/1 OK
+- Hebreus: 13/13 OK
+- Tiago: 5/5 OK
+- 1 Pedro: 5/5 OK
+- 2 Pedro: 3/3 OK
+- 1 João: 5/5 OK
+- 2 João: 1/1 OK
+- 3 João: 1/1 OK
+- Judas: 1/1 OK
+- Apocalipse: 22/22 OK
